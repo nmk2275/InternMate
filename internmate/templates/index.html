@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InternMate - PM Internship Recommendation Engine</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c5aa0;
+            --secondary-color: #f8f9fa;
+            --accent-color: #17a2b8;
+            --success-color: #28a745;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+            margin: 0;
+            padding: 0;
+        }
+
+        .header {
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        .form-card {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+        }
+
+        .form-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-section h5 {
+            color: var(--primary-color);
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-control, .form-select {
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            padding: 0.75rem;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(44, 90, 160, 0.25);
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, var(--primary-color), var(--accent-color));
+            border: none;
+            border-radius: 8px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .btn-outline-secondary {
+            border: 2px solid #6c757d;
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+        }
+
+        .recommendation-card {
+            background: white;
+            border-radius: 12px;
+            margin-bottom: 1.5rem;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        .recommendation-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .recommendation-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid #e9ecef;
+            display: flex;
+            justify-content: between;
+            align-items: center;
+        }
+
+        .recommendation-level {
+            display: inline-flex;
+            align-items: center;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .recommendation-body {
+            padding: 1.5rem;
+        }
+
+        .skill-tag {
+            display: inline-block;
+            background: #e3f2fd;
+            color: #1976d2;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            margin: 0.25rem;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .spinner-border-sm {
+            width: 1rem;
+            height: 1rem;
+        }
+
+        .voice-button {
+            background: linear-gradient(45deg, #ff6b6b, #ff8e8e);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .voice-button:hover {
+            transform: scale(1.1);
+        }
+
+        .voice-button.listening {
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .language-toggle {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .recommendation-bar {
+            height: 8px;
+            border-radius: 4px;
+            margin: 1rem 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+
+        .mobile-friendly {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                margin: 1rem auto;
+                padding: 0 0.5rem;
+            }
+            
+            .form-card {
+                padding: 1rem;
+            }
+            
+            .recommendation-body {
+                padding: 1rem;
+            }
+            
+            .mobile-friendly {
+                flex-direction: column;
+            }
+        }
+
+        .explanation-text {
+            line-height: 1.6;
+            color: #495057;
+        }
+
+        .company-info {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .internship-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .detail-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #495057;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Language Toggle -->
+    <div class="language-toggle">
+        <button class="btn btn-outline-light btn-sm" onclick="toggleLanguage()">
+            <i class="fas fa-language"></i> <span id="langText">हिं</span>
+        </button>
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="mb-0">
+                        <i class="fas fa-lightbulb"></i> 
+                        <span data-en="InternMate" data-hi="इंटर्नमेट">InternMate</span>
+                    </h1>
+                    <p class="mb-0" data-en="AI-Powered Internship Recommendation Engine" data-hi="एआई-संचालित इंटर्नशिप सुझाव इंजन">
+                        AI-Powered Internship Recommendation Engine
+                    </p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/5/55/Emblem_of_India.svg" alt="Emblem of India" style="height: 60px;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <!-- Input Form -->
+        <div class="form-card">
+            <div class="row">
+                <div class="col-md-8">
+                    <h3 class="text-primary mb-4">
+                        <i class="fas fa-user-graduate"></i> 
+                        <span data-en="Your Profile" data-hi="आपकी प्रोफ़ाइल">Your Profile</span>
+                    </h3>
+                    
+                    <form id="profileForm">
+                        <div class="form-section">
+                            <h5><i class="fas fa-graduation-cap"></i> <span data-en="Education" data-hi="शिक्षा">Education</span></h5>
+                            <select class="form-select" id="education" required>
+                                <option value="" data-en="Select your education level" data-hi="अपना शिक्षा स्तर चुनें">Select your education level</option>
+                                <option value="10th Pass" data-en="10th Pass" data-hi="10वीं पास">10th Pass</option>
+                                <option value="12th Pass" data-en="12th Pass" data-hi="12वीं पास">12th Pass</option>
+                                <option value="Diploma" data-en="Diploma" data-hi="डिप्लोमा">Diploma</option>
+                                <option value="Graduate" data-en="Graduate (Bachelor's)" data-hi="स्नातक (बैचलर)">Graduate (Bachelor's)</option>
+                                <option value="Post Graduate" data-en="Post Graduate (Master's)" data-hi="स्नातकोत्तर (मास्टर)">Post Graduate (Master's)</option>
+                                <option value="B.Tech/Engineering" data-en="B.Tech/Engineering" data-hi="बी.टेक/इंजीनियरिंग">B.Tech/Engineering</option>
+                                <option value="MBA" data-en="MBA" data-hi="एमबीए">MBA</option>
+                            </select>
+                        </div>
+
+                        <div class="form-section">
+                            <h5><i class="fas fa-tools"></i> <span data-en="Skills" data-hi="कौशल">Skills</span></h5>
+                            <textarea class="form-control" id="skills" rows="3" 
+                                placeholder="Enter your skills separated by commas (e.g., Python, Excel, Communication, Writing)" 
+                                data-en-placeholder="Enter your skills separated by commas (e.g., Python, Excel, Communication, Writing)"
+                                data-hi-placeholder="अपने कौशल कॉमा से अलग करके लिखें (जैसे: पायथन, एक्सेल, संवाद, लेखन)"></textarea>
+                        </div>
+
+                        <div class="form-section">
+                            <h5><i class="fas fa-industry"></i> <span data-en="Sector of Interest" data-hi="रुचि का क्षेत्र">Sector of Interest</span></h5>
+                            <select class="form-select" id="sector" required>
+                                <option value="" data-en="Select your preferred sector" data-hi="अपना पसंदीदा क्षेत्र चुनें">Select your preferred sector</option>
+                                <option value="Technology">Technology</option>
+                                <option value="Banking & Finance">Banking & Finance</option>
+                                <option value="IT Services">IT Services</option>
+                                <option value="Media & Communications">Media & Communications</option>
+                                <option value="Human Resources">Human Resources</option>
+                                <option value="Manufacturing">Manufacturing</option>
+                                <option value="Sales & Marketing">Sales & Marketing</option>
+                                <option value="Design & Creative">Design & Creative</option>
+                                <option value="Research & Development">Research & Development</option>
+                                <option value="Construction">Construction</option>
+                                <option value="Consulting">Consulting</option>
+                            </select>
+                        </div>
+
+                        <div class="form-section">
+                            <h5><i class="fas fa-map-marker-alt"></i> <span data-en="Preferred Location" data-hi="पसंदीदा स्थान">Preferred Location</span></h5>
+                            <input type="text" class="form-control" id="location" 
+                                placeholder="Enter your preferred location (e.g., Delhi, Mumbai, Bangalore)"
+                                data-en-placeholder="Enter your preferred location (e.g., Delhi, Mumbai, Bangalore)"
+                                data-hi-placeholder="अपना पसंदीदा स्थान दर्ज करें (जैसे: दिल्ली, मुंबई, बैंगलोर)">
+                        </div>
+
+                        <div class="d-flex gap-3 flex-wrap">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-search"></i> 
+                                <span data-en="Find My Internships" data-hi="मेरी इंटर्नशिप खोजें">Find My Internships</span>
+                            </button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="document.getElementById('resumeUpload').click()">
+                                <i class="fas fa-file-upload"></i> 
+                                <span data-en="Upload Resume" data-hi="रिज्यूमे अपलोड करें">Upload Resume</span>
+                            </button>
+                            <input type="file" id="resumeUpload" style="display: none;" accept=".pdf,.doc,.docx,.txt">
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="col-md-4">
+                    <div class="text-center">
+                        <h5><i class="fas fa-microphone"></i> <span data-en="Voice Input" data-hi="आवाज इनपुट">Voice Input</span></h5>
+                        <button type="button" class="voice-button" id="voiceButton" onclick="startVoiceInput()">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                        <p class="mt-2 text-muted small" id="voiceStatus" data-en="Click to speak your profile" data-hi="अपना प्रोफ़ाइल बोलने के लिए क्लिक करें">
+                            Click to speak your profile
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="form-card" style="display: none;">
+            <div class="loading">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-3" data-en="Finding perfect internships for you..." data-hi="आपके लिए सही इंटर्नशिप खोज रहे हैं...">
+                    Finding perfect internships for you...
+                </p>
+            </div>
+        </div>
+
+        <!-- Recommendations Section -->
+        <div id="recommendationsSection" style="display: none;">
+            <h3 class="text-primary mb-4">
+                <i class="fas fa-star"></i> 
+                <span data-en="Your Personalized Recommendations" data-hi="आपकी व्यक्तिगत सिफारिशें">Your Personalized Recommendations</span>
+            </h3>
+            <div id="recommendationsList"></div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let currentLanguage = 'en';
+        let recognition;
+        let isListening = false;
+
+        // Language toggle functionality
+        function toggleLanguage() {
+            currentLanguage = currentLanguage === 'en' ? 'hi' : 'en';
+            updateLanguage();
+        }
+
+        function updateLanguage() {
+            const elements = document.querySelectorAll('[data-en][data-hi]');
+            elements.forEach(element => {
+                if (element.tagName === 'INPUT' || element.tagName === 'TEXTAREA') {
+                    element.placeholder = element.getAttribute(`data-${currentLanguage}-placeholder`) || element.getAttribute(`data-${currentLanguage}`);
+                } else {
+                    element.textContent = element.getAttribute(`data-${currentLanguage}`);
+                }
+            });
+            
+            document.getElementById('langText').textContent = currentLanguage === 'en' ? 'हिं' : 'Eng';
+        }
+
+        // Voice recognition setup
+        function initializeVoiceRecognition() {
+            if ('webkitSpeechRecognition' in window) {
+                recognition = new webkitSpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = currentLanguage === 'hi' ? 'hi-IN' : 'en-IN';
+
+                recognition.onstart = function() {
+                    isListening = true;
+                    document.getElementById('voiceButton').classList.add('listening');
+                    document.getElementById('voiceStatus').textContent = currentLanguage === 'hi' ? 'सुन रहा हूं...' : 'Listening...';
+                };
+
+                recognition.onresult = function(event) {
+                    const transcript = event.results[0][0].transcript;
+                    processVoiceInput(transcript);
+                };
+
+                recognition.onend = function() {
+                    isListening = false;
+                    document.getElementById('voiceButton').classList.remove('listening');
+                    document.getElementById('voiceStatus').textContent = currentLanguage === 'hi' ? 'अपना प्रोफ़ाइल बोलने के लिए क्लिक करें' : 'Click to speak your profile';
+                };
+
+                recognition.onerror = function(event) {
+                    console.error('Speech recognition error:', event.error);
+                    isListening = false;
+                    document.getElementById('voiceButton').classList.remove('listening');
+                    document.getElementById('voiceStatus').textContent = currentLanguage === 'hi' ? 'कृपया फिर से कोशिश करें' : 'Please try again';
+                };
+            }
+        }
+
+        function startVoiceInput() {
+            if (!recognition) {
+                alert(currentLanguage === 'hi' ? 'आवाज पहचान समर्थित नहीं है' : 'Voice recognition not supported');
+                return;
+            }
+
+            if (isListening) {
+                recognition.stop();
+            } else {
+                recognition.lang = currentLanguage === 'hi' ? 'hi-IN' : 'en-IN';
+                recognition.start();
+            }
+        }
+
+        function processVoiceInput(transcript) {
+            console.log('Voice input:', transcript);
+            
+            // Simple keyword extraction from voice input
+            const text = transcript.toLowerCase();
+            
+            // Extract education
+            const educationKeywords = {
+                'tenth': '10th Pass',
+                '10th': '10th Pass',
+                'twelfth': '12th Pass',
+                '12th': '12th Pass',
+                'diploma': 'Diploma',
+                'graduate': 'Graduate',
+                'bachelor': 'Graduate',
+                'engineering': 'B.Tech/Engineering',
+                'btech': 'B.Tech/Engineering',
+                'master': 'Post Graduate',
+                'mba': 'MBA'
+            };
+
+            for (let [keyword, education] of Object.entries(educationKeywords)) {
+                if (text.includes(keyword)) {
+                    document.getElementById('education').value = education;
+                    break;
+                }
+            }
+
+            // Extract skills (basic pattern matching)
+            const skillsPattern = /skills?.*(python|java|excel|communication|writing|marketing|design|analysis)/gi;
+            const skillsMatch = text.match(skillsPattern);
+            if (skillsMatch) {
+                document.getElementById('skills').value = skillsMatch.join(', ');
+            }
+
+            // Extract sector
+            const sectorKeywords = {
+                'technology': 'Technology',
+                'tech': 'Technology',
+                'banking': 'Banking & Finance',
+                'finance': 'Banking & Finance',
+                'it': 'IT Services',
+                'software': 'IT Services',
+                'media': 'Media & Communications',
+                'hr': 'Human Resources',
+                'human resources': 'Human Resources',
+                'manufacturing': 'Manufacturing',
+                'sales': 'Sales & Marketing',
+                'marketing': 'Sales & Marketing',
+                'design': 'Design & Creative',
+                'research': 'Research & Development'
+            };
+
+            for (let [keyword, sector] of Object.entries(sectorKeywords)) {
+                if (text.includes(keyword)) {
+                    document.getElementById('sector').value = sector;
+                    break;
+                }
+            }
+
+            // Extract location
+            const locationKeywords = ['delhi', 'mumbai', 'bangalore', 'chennai', 'kolkata', 'hyderabad', 'pune', 'noida'];
+            for (let location of locationKeywords) {
+                if (text.includes(location)) {
+                    document.getElementById('location').value = location.charAt(0).toUpperCase() + location.slice(1);
+                    break;
+                }
+            }
+
+            alert(currentLanguage === 'hi' ? 'आवाज इनपुट प्रोसेस हो गया!' : 'Voice input processed!');
+        }
+
+        // Resume upload functionality
+        document.getElementById('resumeUpload').addEventListener('change', function(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const formData = new FormData();
+                formData.append('resume', file);
+
+                fetch('/api/extract-resume', {
+                    method: 'POST',
+                    body: formData
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        if (data.extracted_data.skills) {
+                            document.getElementById('skills').value = data.extracted_data.skills;
+                        }
+                        if (data.extracted_data.education) {
+                            document.getElementById('education').value = data.extracted_data.education;
+                        }
+                        alert(currentLanguage === 'hi' ? 'रिज्यूमे सफलतापूर्वक प्रोसेस हुआ!' : 'Resume processed successfully!');
+                    } else {
+                        alert(currentLanguage === 'hi' ? 'रिज्यूमे प्रोसेसिंग में त्रुटि: ' + data.error : 'Error processing resume: ' + data.error);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert(currentLanguage === 'hi' ? 'रिज्यूमे अपलोड में त्रुटि' : 'Error uploading resume');
+                });
+            }
+        });
+
+        // Form submission
+        document.getElementById('profileForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            const formData = {
+                education: document.getElementById('education').value,
+                skills: document.getElementById('skills').value,
+                sector: document.getElementById('sector').value,
+                location: document.getElementById('location').value
+            };
+
+            // Show loading state
+            document.getElementById('loadingState').style.display = 'block';
+            document.getElementById('recommendationsSection').style.display = 'none';
+
+            // Scroll to loading section
+            document.getElementById('loadingState').scrollIntoView({ behavior: 'smooth' });
+
+            fetch('/api/recommend', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('loadingState').style.display = 'none';
+                
+                if (data.success) {
+                    displayRecommendations(data.recommendations);
+                } else {
+                    alert(currentLanguage === 'hi' ? 'त्रुटि: ' + data.error : 'Error: ' + data.error);
+                }
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                document.getElementById('loadingState').style.display = 'none';
+                alert(currentLanguage === 'hi' ? 'सिफारिश प्राप्त करने में त्रुटि' : 'Error getting recommendations');
+            });
+        });
+
+        function displayRecommendations(recommendations) {
+            const container = document.getElementById('recommendationsList');
+            container.innerHTML = '';
+
+            recommendations.forEach((rec, index) => {
+                const internship = rec.internship;
+                const recommendation = rec.recommendation;
+                
+                // Calculate similarity percentage
+                const similarityPercentage = Math.round(rec.similarity_score * 100);
+                
+                const card = document.createElement('div');
+                card.className = 'recommendation-card';
+                
+                card.innerHTML = `
+                    <div class="recommendation-header">
+                        <div>
+                            <h4 class="mb-1">${internship.title}</h4>
+                            <div class="company-info">
+                                <i class="fas fa-building"></i> ${internship.company} • 
+                                <i class="fas fa-map-marker-alt"></i> ${internship.location}
+                            </div>
+                        </div>
+                        <div class="recommendation-level" style="background-color: ${recommendation.bg}; color: ${recommendation.color};">
+                            ${recommendation.icon} ${recommendation.level}
+                        </div>
+                    </div>
+                    
+                    <div class="recommendation-bar" style="background-color: #e9ecef;">
+                        <div class="progress-fill" style="width: ${similarityPercentage}%; background-color: ${recommendation.color};"></div>
+                    </div>
+                    
+                    <div class="recommendation-body">
+                        <div class="explanation-text">
+                            ${rec.explanation.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>')}
+                        </div>
+                        
+                        <div class="internship-details">
+                            <div class="detail-item">
+                                <i class="fas fa-clock text-primary"></i>
+                                <span>${internship.duration}</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-rupee-sign text-success"></i>
+                                <span>${internship.stipend}</span>
+                            </div>
+                            <div class="detail-item">
+                                <i class="fas fa-industry text-info"></i>
+                                <span>${internship.sector}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <strong>Required Skills:</strong>
+                            <div class="mt-2">
+                                ${internship.skills_required.map(skill => 
+                                    `<span class="skill-tag">${skill}</span>`
+                                ).join('')}
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <strong>Match Score: ${similarityPercentage}%</strong>
+                            <div class="small text-muted">
+                                Skills matched: ${rec.skill_matches} out of ${rec.total_skills}
+                            </div>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <button class="btn btn-primary btn-sm">
+                                <i class="fas fa-paper-plane"></i> Apply Now
+                            </button>
+                            <button class="btn btn-outline-secondary btn-sm ms-2">
+                                <i class="fas fa-info-circle"></i> Learn More
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                container.appendChild(card);
+            });
+
+            document.getElementById('recommendationsSection').style.display = 'block';
+            document.getElementById('recommendationsSection').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Initialize voice recognition when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeVoiceRecognition();
+            updateLanguage();
+        });
+    </script>
+</body>
+</html>
